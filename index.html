@@ -131,6 +131,7 @@
   .proc-back:hover { color: var(--mute); }
   .proc-bar span { color: var(--mute); font-size: 13px; }
   .proc .chap { padding: clamp(40px, 7vh, 88px) 0 clamp(28px, 4vh, 48px); }
+  .proc .chap h3 { grid-column: 1; }   /* section label lines up with the pictures' left edge */
   .proc-row { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); column-gap: var(--g); align-items: start; margin-bottom: var(--g); }
   .proc-row > .cap { font-size: 13px; padding-top: 2px; }
   .proc-row .small { width: 62%; }
@@ -476,7 +477,7 @@ const PROJECTS = {
       sections: [
         { h: "On the road", p: ["I traveled the road by carpool, visiting missions from Los Angeles to San Francisco and San Diego, and shot on film along the way. Then I scanned the negatives myself."],
           small: { f: 'film-scan.jpg', cap: "Scanning the negatives." },
-          seq: ['film-1', 'film-2', 'film-3', 'film-4', 'film-5', 'film-6', 'film-7'],
+          seq: ['web/film-1', 'web/film-2', 'web/film-3', 'web/film-4', 'web/film-5', 'web/film-6', 'web/film-7'],   // 1800px web copies of the scans
           video: { f: 'film.mp4', cap: "Footage from the drive." } },
         { h: "Off the page", p: ["I also turned the book into a projection: the mission map and its bells cast across a dark room, telling the same story in another format."],
           pair: ['p-01', 'p-02'],
