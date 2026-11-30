@@ -125,7 +125,7 @@
   .proc-in { pointer-events: auto; margin-top: var(--proc-gap, 0px); min-height: 100%; background: var(--bg); border-top: 1px solid var(--line);
     padding: 0 var(--pad) clamp(72px, 12vh, 140px); transform: translateY(56px); transition: transform 1.6s var(--ease); }
   .proc.on .proc-in { transform: none; }
-  .proc-bar { position: sticky; top: -1px; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; padding: 19px 0 14px; background: var(--bg); }   /* -1px: no sliver of picture above it */
+  .proc-bar { position: sticky; top: -1px; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0 12px; background: var(--bg); }   /* -1px: no sliver of picture above it */
   .proc-back { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .45em; font-size: 15px; }
   .proc-back svg { width: 1.1em; height: 1.1em; }
   .proc-back:hover { color: var(--mute); }
@@ -134,6 +134,7 @@
   .proc-row { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); column-gap: var(--g); align-items: start; margin-bottom: var(--g); }
   .proc-row > .cap { font-size: 13px; padding-top: 2px; }
   .proc-row .small { width: 62%; }
+  .proc-row.wide { grid-template-columns: 1fr; }
   /* inside the panel, pictures fade in rather than wipe up */
   .proc .rv .fr { clip-path: none; opacity: 0; transition: opacity 1.4s ease; }
   .proc .rv.in .fr { opacity: 1; }
@@ -199,6 +200,7 @@
   .seq .fr img { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0; }
   .seq .fr img:first-child { position: relative; inset: auto; height: auto; }
   .seq .fr img.on { opacity: 1; }
+  .seq .fr img:not(.on) { visibility: hidden; }   /* only the frame on show is drawn: large frames would otherwise all sit in memory */
   /* text sitting beside an image inside a row */
   .stack { display: flex; flex-direction: column; gap: var(--g); }
   .tcell { padding: 4px 0 0; }
@@ -331,9 +333,9 @@
       <div class="cv-row"><span class="cv-sec">Education</span><span class="cv-date">Sep 2025–Present</span><div><p class="cv-t">ArtCenter College of Design</p><p class="cv-o">Master of Fine Arts in Graphic Design (candidate), Pasadena, CA</p><p class="cv-d">Thesis in progress: Data visualization is never neutral.</p></div></div>
       <div class="cv-row"><span class="cv-sec"></span><span class="cv-date">Sep 2022–Jun 2024</span><div><p class="cv-t">Peking University</p><p class="cv-o">Master of Japanese Translation and Interpreting, Beijing</p><p class="cv-d">Thesis: a comparative study of Chinese translations of Kajii Motojirō’s “Lemon.”<br class="m-br"> Designed and printed a monthly eight-page booklet introducing new Japanese books, with bilingual excerpts and short promotional videos.</p></div></div>
       <div class="cv-row"><span class="cv-sec"></span><span class="cv-date">Sep 2017–Jun 2021</span><div><p class="cv-t">East China Normal University</p><p class="cv-o">Bachelor of Engineering in Software Engineering, Shanghai</p><p class="cv-d">Thesis: design and implementation of a personal life assistant app for Android.<br class="m-br"> Exchange student at the University of California, Berkeley, Jan–May 2020.</p></div></div>
-      <div class="cv-row"><span class="cv-sec">Expertise</span><span class="cv-date"></span><div><p class="cv-t">Design software</p><p class="cv-o">Illustrator, InDesign, Photoshop, Nomad Sculpt, Figma, Glyphs, Acrobat, MadMapper</p></div></div>
+      <div class="cv-row"><span class="cv-sec">Expertise</span><span class="cv-date"></span><div><p class="cv-t">Design Software</p><p class="cv-o">Illustrator, InDesign, Photoshop, Nomad Sculpt, Figma, Glyphs, Acrobat, MadMapper</p></div></div>
       <div class="cv-row"><span class="cv-sec"></span><span class="cv-date"></span><div><p class="cv-t">Programming</p><p class="cv-o">C, C++, C#, JavaScript, HTML, CSS, Vue.js, React, SQL</p></div></div>
-      <div class="cv-row"><span class="cv-sec"></span><span class="cv-date"></span><div><p class="cv-t">AI tools</p><p class="cv-o">Claude Code, ChatGPT, Midjourney, Adobe Firefly, Figma AI</p></div></div>
+      <div class="cv-row"><span class="cv-sec"></span><span class="cv-date"></span><div><p class="cv-t">AI Tools</p><p class="cv-o">Claude Code, ChatGPT, Midjourney, Adobe Firefly, Figma AI</p></div></div>
       <div class="cv-row"><span class="cv-sec"></span><span class="cv-date"></span><div><p class="cv-t">Skills</p><p class="cv-o">Editorial Design, Brand Identity, Exhibition Design, Screen Printing, Letterpress, Bookbinding, 3D&nbsp;Printing, Frontend Development</p></div></div>
       <div class="cv-row"><span class="cv-sec">Experience</span><span class="cv-date">Sep 2026–Present</span><div><p class="cv-t">Teaching Assistant</p><p class="cv-o">ArtCenter College of Design</p><p class="cv-d">Assist Professor Brad Bartlett with Graduate Seminar 3 in the Graphic Design Master of Fine Arts program. Give students feedback on their research and projects, and manage course communication.</p></div></div>
       <div class="cv-row"><span class="cv-sec"></span><span class="cv-date">Apr 2024–Aug 2024</span><div><p class="cv-t">Director of Online Auction<span class="d-only">,</span><br class="m-br"> Artwork Department</p><p class="cv-o">Shanghai Dagong Auction Co., Ltd.</p><p class="cv-d">Managed weekly inventory and edited artwork listings for online auctions. Designed weekly auction posters, and promotional posters, videos and catalogs for two large offline auctions each year.</p></div></div>
@@ -432,7 +434,21 @@ const PROJECTS = {
     {"p-row": ["seq=16,16a.png,16b.png,16c.png,17", "chap"]},
     {"flip": ["seq=19,20,21", "chap"]},
     {"p-row": ["chap", "seq=22,23,24,25,26,27,28"]}
-  ]
+  ],
+    // opened from 'Process' under Services; spreads from the process book in process/mori
+    process: {
+      dir: 'process/mori', seqSpeed: 1500, draft: true,   // hidden: full-size spreads need web copies first
+      sections: [
+        { h: "Research", p: ["Research came first: the wider context, personas drawn from my interviews with office workers and plant lovers, and one clear finding. People wanted calm that takes no effort."],
+          seq: ['process2', 'process3', 'process4', 'process5', 'process6', 'process7', 'process8', 'process9', 'process10', 'process11', 'process12', 'process13', 'process14'] },
+        { h: "Brand foundation", p: ["Then the brand on a page: mission, tagline and a long list of names before Mori, Japanese for forest. I also planned the numbers, from launch costs to five-year revenue."],
+          seq: ['process15', 'process16', 'process17', 'process18', 'process19', 'process20', 'process21'] },
+        { h: "Identity", p: ["The identity grew from logo sketches and a pattern of leaf and seed shapes into the final lock-ups, with moodboards setting the color and light."],
+          seq: ['process22', 'process23', 'process24', 'process25', 'process26', 'process27', 'process28', 'process29', 'process30'] },
+        { h: "Applications", p: ["Finally, the system at work: a poster series, the kit and its packaging, the website, social media and posters out in the city."],
+          seq: ['process31', 'process32', 'process33', 'process34', 'process35', 'process36', 'process37', 'process38', 'process39', 'process40', 'process41', 'process42', 'process43', 'process44', 'process45', 'process46', 'process47', 'process48', 'process49'] }
+      ]
+    }
   },
   'el-camino-real': {
     title: 'El Camino Real', category: 'Book Design', year: '2026',
@@ -665,7 +681,7 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
     const img = (f, alt) => `<figure class="fig rv" style="margin:0">${frame(u(f), alt)}</figure>`;
     const body = pr.sections.map((s) => [
       chapter(s),
-      s.seq ? `<div class="proc-row"><div>${s.small ? `<figure class="fig rv small" style="margin:0">${frame(u(s.small.f), s.small.cap)}</figure>` : ''}</div>
+      s.seq ? `<div class="proc-row${s.small ? '' : ' wide'}">${s.small ? '<div>' : ''}${s.small ? `<figure class="fig rv small" style="margin:0">${frame(u(s.small.f), s.small.cap)}</figure></div>` : ''}
         <figure class="fig seq rv" data-speed="${pr.seqSpeed || 1200}" style="margin:0"><span class="fr">${s.seq.map((f, j) =>
           `<img src="${esc(u(f))}" alt="${j ? '' : esc(p.title) + ', film photographs'}"${j ? ' aria-hidden="true"' : ''} class="${j ? '' : 'on'}" loading="lazy" decoding="async">`).join('')}</span></figure></div>` : '',
       s.pair ? `<div class="proc-pair">${s.pair.map((f, j) => img(f, p.title + ', projection ' + (j + 1))).join('')}</div>` : '',
@@ -685,7 +701,7 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
     el.style.setProperty('--proc-top', top + 'px'); el.style.setProperty('--proc-gap', Math.round(start - top) + 'px');   // whole pixels: no hairline at the edge
   };
   const openProc = (k) => {
-    if ($('.proc') || !PROJECTS[k] || !PROJECTS[k].process) return;
+    if ($('.proc') || !PROJECTS[k] || !PROJECTS[k].process || PROJECTS[k].process.draft) return;
     document.body.insertAdjacentHTML('beforeend', procHTML(k));
     const el = $('.proc'); placeProc();
     document.documentElement.classList.add('proc-lock');
@@ -754,7 +770,7 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
       <div class="p-head">
         <div><h1 class="p-title">${esc(p.title)}</h1></div>
         <dl class="meta">
-          <dt>Services</dt><dd>${p.services.map(esc).join('<br>')}</dd>${p.process ? `
+          <dt>Services</dt><dd>${p.services.map(esc).join('<br>')}</dd>${p.process && !p.process.draft ? `
           <dd class="proc-go"><button class="proc-open" type="button" aria-haspopup="dialog">Process <span aria-hidden="true">→</span></button></dd>` : ''}
         </dl>
         <div class="desc">${p.desc.length ? `<h2>Description</h2>${p.desc.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}</div>
