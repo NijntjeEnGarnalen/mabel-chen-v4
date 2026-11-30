@@ -258,6 +258,8 @@
     .p-row, .p-row.flip, .p-row.two { grid-template-columns: 1fr; row-gap: var(--g); }
     .proc-row, .proc-pair { grid-template-columns: 1fr; row-gap: var(--g); }
     .proc-row > .cap { order: 2; padding: 0 0 var(--g); }
+    .p-row.flip .tcell, .p-row:not(.flip):not(.two):not(.full) .tcell:last-child { padding-left: 0; }
+    .proc .p-row.flip .tcell { order: -1; }   /* in the process panel, each section's text comes before its pictures */
     .proc-row .small { width: 100%; }
     .list a { grid-template-columns: 1fr 1fr; }
   }
@@ -436,7 +438,7 @@ const PROJECTS = {
   ],
     // opened from 'Process' under Services; spreads from the process book
     process: {
-      dir: 'process/mori/web', seqSpeed: 1500,   // 1800px web copies; the full-size spreads stay in process/mori
+      dir: 'process/mori/web', seqSpeed: 1500, seqAlt: 'process book spreads',   // 1800px web copies; the full-size spreads stay in process/mori
       sections: [
         { h: "Research", p: ["Research came first: the wider context, personas drawn from my interviews with office workers and plant lovers, and one clear finding. People wanted calm that takes no effort."],
           seq: ['process2', 'process3', 'process4', 'process5', 'process6', 'process7', 'process8', 'process9', 'process10', 'process11', 'process12', 'process13', 'process14'] },
@@ -470,7 +472,7 @@ const PROJECTS = {
     ],
     // opened from 'Process' under Services; files live in process/el_camino_real
     process: {
-      dir: 'process/el_camino_real', seqSpeed: 1400,
+      dir: 'process/el_camino_real', seqSpeed: 1400, seqAlt: 'film photographs',
       sections: [
         { h: "On the road", p: ["I traveled the road by carpool, visiting missions from Los Angeles to San Francisco and San Diego, and shot on film along the way. Then I scanned the negatives myself."],
           small: { f: 'film-scan.jpg', cap: "Scanning the negatives." },
@@ -678,11 +680,15 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
   const procHTML = (k) => {
     const p = PROJECTS[k], pr = p.process, u = (f) => `${pr.dir}/${/\.[a-z0-9]+$/i.test(f) ? f : f + '.jpg'}`;
     const img = (f, alt) => `<figure class="fig rv" style="margin:0">${frame(u(f), alt)}</figure>`;
-    const body = pr.sections.map((s) => [
+    const seqFig = (s) => `<figure class="fig seq rv" data-speed="${pr.seqSpeed || 1200}" style="margin:0"><span class="fr">${s.seq.map((f, j) =>
+      `<img src="${esc(u(f))}" alt="${j ? '' : esc(p.title) + ', ' + (pr.seqAlt || 'process')}"${j ? ' aria-hidden="true"' : ''} class="${j ? '' : 'on'}" loading="lazy" decoding="async">`).join('')}</span></figure>`;
+    const body = pr.sections.map((s, i) => s.seq && !s.small && !s.pair && !s.video
+      // text beside the sequence, sides alternating, as on the project page
+      ? `<div class="p-row${i % 2 ? ' flip' : ''}">${i % 2 ? seqFig(s) + tcell(s) : tcell(s) + seqFig(s)}</div>`
+      : [
       chapter(s),
       s.seq ? `<div class="proc-row"><div>${s.small ? `<figure class="fig rv small" style="margin:0">${frame(u(s.small.f), s.small.cap)}</figure>` : ''}</div>
-        <figure class="fig seq rv" data-speed="${pr.seqSpeed || 1200}" style="margin:0"><span class="fr">${s.seq.map((f, j) =>
-          `<img src="${esc(u(f))}" alt="${j ? '' : esc(p.title) + ', film photographs'}"${j ? ' aria-hidden="true"' : ''} class="${j ? '' : 'on'}" loading="lazy" decoding="async">`).join('')}</span></figure></div>` : '',
+        ${seqFig(s)}</div>` : '',
       s.pair ? `<div class="proc-pair">${s.pair.map((f, j) => img(f, p.title + ', projection ' + (j + 1))).join('')}</div>` : '',
       s.video ? `<div class="proc-row">${s.video.side ? img(s.video.side, p.title + ', projection') : '<div></div>'}<figure class="fig rv" style="margin:0">${vframe(u(s.video.f), s.video.cap)}</figure></div>` : ''
     ].join('')).join('');
