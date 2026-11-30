@@ -125,7 +125,7 @@
   .proc-in { pointer-events: auto; margin-top: var(--proc-gap, 0px); min-height: 100%; background: var(--bg); border-top: 1px solid var(--line);
     padding: 0 var(--pad) clamp(72px, 12vh, 140px); transform: translateY(56px); transition: transform 1.6s var(--ease); }
   .proc.on .proc-in { transform: none; }
-  .proc-bar { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0 14px; background: var(--bg); }
+  .proc-bar { position: sticky; top: -1px; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; padding: 19px 0 14px; background: var(--bg); }   /* -1px: no sliver of picture above it */
   .proc-back { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .45em; font-size: 15px; }
   .proc-back svg { width: 1.1em; height: 1.1em; }
   .proc-back:hover { color: var(--mute); }
@@ -139,7 +139,7 @@
   .proc .rv.in .fr { opacity: 1; }
   .proc .rv .fr img, .proc .rv .fr video { transform: none; transition: none; }
   .proc .rv .cap { transform: none; }
-  .proc-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); align-items: start; margin-bottom: var(--g); }
+  .proc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g); align-items: start; margin-bottom: var(--g); }
 
   .chap { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 17fr) minmax(0, 46fr); column-gap: var(--g); padding: clamp(72px, 12vh, 140px) 0; }
   .chap h3 { grid-column: 2; margin: 0; font-size: 11.5px; font-weight: 400; color: var(--mute); padding-top: .45em; }
@@ -255,7 +255,7 @@
   @media (max-width: 600px) {
     .p-head { grid-template-columns: 1fr; }
     .p-row, .p-row.flip, .p-row.two { grid-template-columns: 1fr; row-gap: var(--g); }
-    .proc-row, .proc-trio { grid-template-columns: 1fr; row-gap: 8px; }
+    .proc-row, .proc-pair { grid-template-columns: 1fr; row-gap: var(--g); }
     .proc-row > .cap { order: 2; padding: 0 0 var(--g); }
     .proc-row .small { width: 100%; }
     .list a { grid-template-columns: 1fr 1fr; }
@@ -462,8 +462,8 @@ const PROJECTS = {
           seq: ['film-1', 'film-2', 'film-3', 'film-4', 'film-5', 'film-6', 'film-7'],
           video: { f: 'film.mp4', cap: "Footage from the drive." } },
         { h: "Off the page", p: ["I also turned the book into a projection: the mission map and its bells cast across a dark room, telling the same story in another format."],
-          trio: ['p-01', 'p-02', 'p-03'],
-          video: { f: 'project.mp4', cap: "The projection, running." } }
+          pair: ['p-01', 'p-02'],
+          video: { f: 'project.mp4', cap: "The projection, running.", side: 'p-03' } }
       ]
     }
   },
@@ -665,11 +665,11 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
     const img = (f, alt) => `<figure class="fig rv" style="margin:0">${frame(u(f), alt)}</figure>`;
     const body = pr.sections.map((s) => [
       chapter(s),
-      s.seq ? `<div class="proc-row"><div>${s.small ? `<figure class="fig rv small" style="margin:0">${frame(u(s.small.f), s.small.cap)}<span class="cap">${esc(s.small.cap)}</span></figure>` : ''}</div>
+      s.seq ? `<div class="proc-row"><div>${s.small ? `<figure class="fig rv small" style="margin:0">${frame(u(s.small.f), s.small.cap)}</figure>` : ''}</div>
         <figure class="fig seq rv" data-speed="${pr.seqSpeed || 1200}" style="margin:0"><span class="fr">${s.seq.map((f, j) =>
           `<img src="${esc(u(f))}" alt="${j ? '' : esc(p.title) + ', film photographs'}"${j ? ' aria-hidden="true"' : ''} class="${j ? '' : 'on'}" loading="lazy" decoding="async">`).join('')}</span></figure></div>` : '',
-      s.trio ? `<div class="proc-trio">${s.trio.map((f, j) => img(f, p.title + ', projection ' + (j + 1))).join('')}</div>` : '',
-      s.video ? `<div class="proc-row"><p class="cap">${esc(s.video.cap)}</p><figure class="fig rv" style="margin:0">${vframe(u(s.video.f), s.video.cap)}</figure></div>` : ''
+      s.pair ? `<div class="proc-pair">${s.pair.map((f, j) => img(f, p.title + ', projection ' + (j + 1))).join('')}</div>` : '',
+      s.video ? `<div class="proc-row">${s.video.side ? img(s.video.side, p.title + ', projection') : '<div></div>'}<figure class="fig rv" style="margin:0">${vframe(u(s.video.f), s.video.cap)}</figure></div>` : ''
     ].join('')).join('');
     return `<div class="proc" role="dialog" aria-modal="true" aria-label="${esc(p.title)}, process"><div class="proc-in">
       <div class="proc-bar"><button class="proc-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Back</button><span>${esc(p.title)}, process</span></div>
@@ -681,8 +681,8 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
     const hb = $('.hdr').getBoundingClientRect().bottom, first = $('#v-project .p-row, #v-project .fig');
     const ft = first ? first.getBoundingClientRect().top : hb, start = ft >= hb && ft <= innerHeight * .55 ? ft : hb;
     // scrolling lifts the sheet until its top meets the top of the project title
-    const tt = $('#v-project .p-title').getBoundingClientRect().top, top = Math.min(start, Math.max(hb, tt));
-    el.style.setProperty('--proc-top', top + 'px'); el.style.setProperty('--proc-gap', (start - top) + 'px');
+    const tt = $('#v-project .p-title').getBoundingClientRect().top, top = Math.round(Math.min(start, Math.max(hb, tt)));
+    el.style.setProperty('--proc-top', top + 'px'); el.style.setProperty('--proc-gap', Math.round(start - top) + 'px');   // whole pixels: no hairline at the edge
   };
   const openProc = (k) => {
     if ($('.proc') || !PROJECTS[k] || !PROJECTS[k].process) return;
