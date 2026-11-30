@@ -134,7 +134,6 @@
   .proc-row { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); column-gap: var(--g); align-items: start; margin-bottom: var(--g); }
   .proc-row > .cap { font-size: 13px; padding-top: 2px; }
   .proc-row .small { width: 62%; }
-  .proc-row.wide { grid-template-columns: 1fr; }
   /* inside the panel, pictures fade in rather than wipe up */
   .proc .rv .fr { clip-path: none; opacity: 0; transition: opacity 1.4s ease; }
   .proc .rv.in .fr { opacity: 1; }
@@ -435,9 +434,9 @@ const PROJECTS = {
     {"flip": ["seq=19,20,21", "chap"]},
     {"p-row": ["chap", "seq=22,23,24,25,26,27,28"]}
   ],
-    // opened from 'Process' under Services; spreads from the process book in process/mori
+    // opened from 'Process' under Services; spreads from the process book
     process: {
-      dir: 'process/mori', seqSpeed: 1500, draft: true,   // hidden: full-size spreads need web copies first
+      dir: 'process/mori/web', seqSpeed: 1500,   // 1800px web copies; the full-size spreads stay in process/mori
       sections: [
         { h: "Research", p: ["Research came first: the wider context, personas drawn from my interviews with office workers and plant lovers, and one clear finding. People wanted calm that takes no effort."],
           seq: ['process2', 'process3', 'process4', 'process5', 'process6', 'process7', 'process8', 'process9', 'process10', 'process11', 'process12', 'process13', 'process14'] },
@@ -681,7 +680,7 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
     const img = (f, alt) => `<figure class="fig rv" style="margin:0">${frame(u(f), alt)}</figure>`;
     const body = pr.sections.map((s) => [
       chapter(s),
-      s.seq ? `<div class="proc-row${s.small ? '' : ' wide'}">${s.small ? '<div>' : ''}${s.small ? `<figure class="fig rv small" style="margin:0">${frame(u(s.small.f), s.small.cap)}</figure></div>` : ''}
+      s.seq ? `<div class="proc-row"><div>${s.small ? `<figure class="fig rv small" style="margin:0">${frame(u(s.small.f), s.small.cap)}</figure>` : ''}</div>
         <figure class="fig seq rv" data-speed="${pr.seqSpeed || 1200}" style="margin:0"><span class="fr">${s.seq.map((f, j) =>
           `<img src="${esc(u(f))}" alt="${j ? '' : esc(p.title) + ', film photographs'}"${j ? ' aria-hidden="true"' : ''} class="${j ? '' : 'on'}" loading="lazy" decoding="async">`).join('')}</span></figure></div>` : '',
       s.pair ? `<div class="proc-pair">${s.pair.map((f, j) => img(f, p.title + ', projection ' + (j + 1))).join('')}</div>` : '',
@@ -696,8 +695,8 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
     const el = $('.proc'); if (!el) return;
     const hb = $('.hdr').getBoundingClientRect().bottom, first = $('#v-project .p-row, #v-project .fig');
     const ft = first ? first.getBoundingClientRect().top : hb, start = ft >= hb && ft <= innerHeight * .55 ? ft : hb;
-    // scrolling lifts the sheet until its top meets the top of the project title
-    const tt = $('#v-project .p-title').getBoundingClientRect().top, top = Math.round(Math.min(start, Math.max(hb, tt)));
+    // scrolling lifts the sheet until it sits right under the header
+    const top = Math.round(hb);
     el.style.setProperty('--proc-top', top + 'px'); el.style.setProperty('--proc-gap', Math.round(start - top) + 'px');   // whole pixels: no hairline at the edge
   };
   const openProc = (k) => {
