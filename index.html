@@ -132,6 +132,12 @@
   .proc-bar span { color: var(--mute); font-size: 13px; }
   .proc .chap { padding: clamp(40px, 7vh, 88px) 0 clamp(28px, 4vh, 48px); }
   .proc .chap h3 { grid-column: 1; }   /* section label lines up with the pictures' left edge */
+  /* above a pair of pictures, the text ends where the left picture ends */
+  @media (min-width: 901px) {
+    .proc .chap-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .proc .chap-pair h3, .proc .chap-pair .chap-b { grid-column: 1; grid-row: 1; }
+    .proc .chap-pair .chap-b { justify-self: end; max-width: calc(100% - 7rem); }   /* never runs into the label */
+  }
   .proc-row { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); column-gap: var(--g); align-items: start; margin-bottom: var(--g); }
   .proc-row > .cap { font-size: 13px; padding-top: 2px; }
   .proc-row .small { width: 62%; }
@@ -687,7 +693,7 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
       // text beside the sequence, sides alternating, as on the project page
       ? `<div class="p-row${i % 2 ? ' flip' : ''}">${i % 2 ? seqFig(s) + tcell(s) : tcell(s) + seqFig(s)}</div>`
       : [
-      chapter(s),
+      s.pair ? chapter(s).replace('class="chap"', 'class="chap chap-pair"') : chapter(s),
       s.seq ? `<div class="proc-row"><div>${s.small ? `<figure class="fig rv small" style="margin:0">${frame(u(s.small.f), s.small.cap)}</figure>` : ''}</div>
         ${seqFig(s)}</div>` : '',
       s.pair ? `<div class="proc-pair">${s.pair.map((f, j) => img(f, p.title + ', projection ' + (j + 1))).join('')}</div>` : '',
