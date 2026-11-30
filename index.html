@@ -116,12 +116,14 @@
   .proc-open:hover { color: var(--mute); }
   .proc-open:focus-visible, .proc-back:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
   html.proc-lock, html.proc-lock body { overflow: hidden; }
-  .proc { position: fixed; left: 0; right: 0; bottom: 0; top: var(--proc-top, 0px); z-index: 40; background: var(--bg); border-top: 1px solid var(--line);
-    overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--pad) clamp(72px, 12vh, 140px);
+  /* the scroll box reaches up to the title; the sheet starts lower (at the first image) and rides up as you scroll */
+  .proc { position: fixed; left: 0; right: 0; bottom: 0; top: var(--proc-top, 0px); z-index: 40; pointer-events: none;
+    overflow-y: auto; overscroll-behavior: contain;
     clip-path: inset(100% 0 0 0); transition: clip-path 1.3s var(--ease); }
   .proc.on { clip-path: inset(0 0 0 0); }
   .proc.off { transition-duration: .7s; transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
-  .proc-in { transform: translateY(56px); transition: transform 1.6s var(--ease); }
+  .proc-in { pointer-events: auto; margin-top: var(--proc-gap, 0px); min-height: 100%; background: var(--bg); border-top: 1px solid var(--line);
+    padding: 0 var(--pad) clamp(72px, 12vh, 140px); transform: translateY(56px); transition: transform 1.6s var(--ease); }
   .proc.on .proc-in { transform: none; }
   .proc-bar { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0 14px; background: var(--bg); }
   .proc-back { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .45em; font-size: 15px; }
@@ -132,6 +134,11 @@
   .proc-row { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); column-gap: var(--g); align-items: start; margin-bottom: var(--g); }
   .proc-row > .cap { font-size: 13px; padding-top: 2px; }
   .proc-row .small { width: 62%; }
+  /* inside the panel, pictures fade in rather than wipe up */
+  .proc .rv .fr { clip-path: none; opacity: 0; transition: opacity 1.4s ease; }
+  .proc .rv.in .fr { opacity: 1; }
+  .proc .rv .fr img, .proc .rv .fr video { transform: none; transition: none; }
+  .proc .rv .cap { transform: none; }
   .proc-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); align-items: start; margin-bottom: var(--g); }
 
   .chap { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 17fr) minmax(0, 46fr); column-gap: var(--g); padding: clamp(72px, 12vh, 140px) 0; }
@@ -658,7 +665,7 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
     const body = pr.sections.map((s) => [
       chapter(s),
       s.seq ? `<div class="proc-row"><div>${s.small ? `<figure class="fig rv small" style="margin:0">${frame(u(s.small.f), s.small.cap)}<span class="cap">${esc(s.small.cap)}</span></figure>` : ''}</div>
-        <figure class="fig seq" data-speed="${pr.seqSpeed || 1200}" style="margin:0"><span class="fr">${s.seq.map((f, j) =>
+        <figure class="fig seq rv" data-speed="${pr.seqSpeed || 1200}" style="margin:0"><span class="fr">${s.seq.map((f, j) =>
           `<img src="${esc(u(f))}" alt="${j ? '' : esc(p.title) + ', film photographs'}"${j ? ' aria-hidden="true"' : ''} class="${j ? '' : 'on'}" loading="lazy" decoding="async">`).join('')}</span></figure></div>` : '',
       s.trio ? `<div class="proc-trio">${s.trio.map((f, j) => img(f, p.title + ', projection ' + (j + 1))).join('')}</div>` : '',
       s.video ? `<div class="proc-row"><p class="cap">${esc(s.video.cap)}</p><figure class="fig rv" style="margin:0">${vframe(u(s.video.f), s.video.cap)}</figure></div>` : ''
@@ -671,8 +678,10 @@ const PLAY = ['01', '02', '03', '04 2', '04', '05', '07', '08', '10', '12', '16'
   const placeProc = () => {
     const el = $('.proc'); if (!el) return;
     const hb = $('.hdr').getBoundingClientRect().bottom, first = $('#v-project .p-row, #v-project .fig');
-    const ft = first ? first.getBoundingClientRect().top : hb;
-    el.style.setProperty('--proc-top', (ft >= hb && ft <= innerHeight * .55 ? ft : hb) + 'px');
+    const ft = first ? first.getBoundingClientRect().top : hb, start = ft >= hb && ft <= innerHeight * .55 ? ft : hb;
+    // scrolling lifts the sheet until its top meets the top of the project title
+    const tt = $('#v-project .p-title').getBoundingClientRect().top, top = Math.min(start, Math.max(hb, tt));
+    el.style.setProperty('--proc-top', top + 'px'); el.style.setProperty('--proc-gap', (start - top) + 'px');
   };
   const openProc = (k) => {
     if ($('.proc') || !PROJECTS[k] || !PROJECTS[k].process) return;
